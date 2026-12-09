@@ -27,6 +27,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 @Composable
 fun FormTextField(
@@ -106,7 +107,33 @@ fun FormTextField(
 @Preview(showBackground = true, name = "FormTextField - Variantes")
 @Composable
 private fun FormTextFieldPreview() {
-    MaterialTheme {
+    MusicAppTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            FormTextField(
+                value = "miguel@ejemplo.com",
+                onValueChange = {},
+                label = "Correo electrónico",
+                leadingIcon = Icons.Default.Email
+            )
+            FormTextField(
+                value = "1234",
+                onValueChange = {},
+                label = "Contraseña",
+                leadingIcon = Icons.Default.Lock,
+                isPassword = true,
+                errorMessage = "La contraseña debe tener al menos 8 caracteres"
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "FormTextField - Variantes")
+@Composable
+private fun FormTextFieldDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 @Composable
 fun LoadingView(
@@ -156,7 +157,15 @@ fun ErrorView(
 @Preview(showBackground = true, name = "LoadingView")
 @Composable
 private fun LoadingViewPreview() {
-    MaterialTheme {
+    MusicAppTheme {
+        LoadingView(message = "Buscando canciones...")
+    }
+}
+
+@Preview(showBackground = true, name = "LoadingView")
+@Composable
+private fun LoadingViewDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         LoadingView(message = "Buscando canciones...")
     }
 }
@@ -164,7 +173,7 @@ private fun LoadingViewPreview() {
 @Preview(showBackground = true, name = "EmptyView")
 @Composable
 private fun EmptyViewPreview() {
-    MaterialTheme {
+    MusicAppTheme() {
         EmptyView(
             title = "Sin favoritos aún",
             message = "Las canciones que guardes aparecerán aquí.",
@@ -174,10 +183,35 @@ private fun EmptyViewPreview() {
     }
 }
 
+@Preview(showBackground = true, name = "EmptyView")
+@Composable
+private fun EmptyViewDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
+        EmptyView(
+            title = "Sin favoritos aún",
+            message = "Las canciones que guardes aparecerán aquí.",
+            actionLabel = "Ir a buscar",
+            onAction = {}
+        )
+    }
+}
+
+
 @Preview(showBackground = true, name = "ErrorView")
 @Composable
 private fun ErrorViewPreview() {
-    MaterialTheme {
+    MusicAppTheme() {
+        ErrorView(
+            message = "No se pudo conectar con el servidor. Revisa tu conexión.",
+            onRetry = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "ErrorView")
+@Composable
+private fun ErrorViewDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         ErrorView(
             message = "No se pudo conectar con el servidor. Revisa tu conexión.",
             onRetry = {}

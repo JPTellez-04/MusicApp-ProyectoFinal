@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 enum class BottomNavTab(
     val label: String,
@@ -115,7 +116,28 @@ fun AppScaffold(
 @Preview(showBackground = true, name = "Sección principal")
 @Composable
 private fun AppScaffoldMainPreview() {
-    MaterialTheme {
+    MusicAppTheme() {
+        AppScaffold(
+            title = "Buscar",
+            selectedTab = BottomNavTab.SEARCH,
+            onTabSelected = {}
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "Contenido principal")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Sección principal")
+@Composable
+private fun AppScaffoldMainDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         AppScaffold(
             title = "Buscar",
             selectedTab = BottomNavTab.SEARCH,
@@ -136,7 +158,28 @@ private fun AppScaffoldMainPreview() {
 @Preview(showBackground = true, name = "Pantalla de detalle")
 @Composable
 private fun AppScaffoldDetailPreview() {
-    MaterialTheme {
+    MusicAppTheme {
+        AppScaffold(
+            title = "Favoritos de JuanPablote",
+            showBottomBar = false,
+            onNavigateBack = {}
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "Contenido de detalle")
+            }
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "Pantalla de detalle")
+@Composable
+private fun AppScaffoldDetailDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         AppScaffold(
             title = "Favoritos de JuanPablote",
             showBottomBar = false,
