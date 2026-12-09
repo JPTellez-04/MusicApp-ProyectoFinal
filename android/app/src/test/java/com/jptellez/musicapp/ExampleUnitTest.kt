@@ -1,4 +1,4 @@
-package com.example.musicapp
+package com.jptellez.musicapp
 
 import org.junit.Test
 
