@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 @Composable
 fun UserCard(
@@ -109,7 +110,34 @@ fun UserCard(
 @Preview(showBackground = true, name = "UserCard - Lista")
 @Composable
 private fun UserCardPreview() {
-    MaterialTheme {
+    MusicAppTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            UserCard(
+                name = "Juan Pablo",
+                favoritesCount = 67,
+                onClick = {}
+            )
+            UserCard(
+                name = "Miguel Ángel",
+                favoritesCount = 12,
+                onClick = {}
+            )
+            UserCard(
+                name = "Maximiliano Miranda",
+                favoritesCount = 51,
+                onClick = {}
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "UserCard - Lista")
+@Composable
+private fun UserCardDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)

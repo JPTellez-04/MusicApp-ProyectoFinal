@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 @Composable
 fun SongCard(
@@ -125,7 +126,7 @@ fun SongCard(
 @Preview(showBackground = true, name = "SongCard - Estados", showSystemUi = true)
 @Composable
 private fun SongCardPreview() {
-    MaterialTheme {
+    MusicAppTheme {
         Box(modifier = Modifier.fillMaxSize())
         Column(
             modifier = Modifier.padding(16.dp),
@@ -149,3 +150,32 @@ private fun SongCardPreview() {
         }
     }
 }
+
+@Preview(showBackground = true, name = "SongCard - Estados", showSystemUi = true)
+@Composable
+private fun SongCardDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
+        Box(modifier = Modifier.fillMaxSize())
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SongCard(
+                title = "Welcome to the Black Parade",
+                artist = "My Chemical Romance",
+                album = "The Black Parade",
+                isFavorite = true,
+                onFavoriteClick = {},
+                onClick = {}
+            )
+            SongCard(
+                title = "Una canción con un título demasiado largo para probar los puntos suspensivos",
+                artist = "Artista de prueba",
+                isFavorite = false,
+                onFavoriteClick = {},
+                onClick = {}
+            )
+        }
+    }
+}
+

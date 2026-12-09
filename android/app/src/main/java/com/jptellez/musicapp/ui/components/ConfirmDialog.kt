@@ -11,6 +11,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.jptellez.musicapp.ui.theme.MusicAppTheme
 
 @Composable
 fun ConfirmDialog(
@@ -62,7 +63,23 @@ fun ConfirmDialog(
 @Preview(showBackground = true, showSystemUi = true, name = "ConfirmDialog - Cerrar sesión" )
 @Composable
 private fun ConfirmDialogPreview() {
-    MaterialTheme {
+    MusicAppTheme {
+        Box(modifier = Modifier.fillMaxSize())
+        ConfirmDialog(
+            title = "Cerrar sesión",
+            message = "¿Seguro que quieres salir de tu cuenta?",
+            confirmText = "Salir",
+            isDestructive = true,
+            onConfirm = {},
+            onDismiss = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true, name = "ConfirmDialog - Cerrar sesión" )
+@Composable
+private fun ConfirmDialogDarkPreview() {
+    MusicAppTheme(darkTheme = true) {
         Box(modifier = Modifier.fillMaxSize())
         ConfirmDialog(
             title = "Cerrar sesión",
