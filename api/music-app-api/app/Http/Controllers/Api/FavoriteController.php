@@ -59,6 +59,8 @@ class FavoriteController extends Controller
 
         $favorite->delete();
 
-        return response()->json(null, 204);
+        return response()->json([
+            'message' => 'Canción eliminada de favoritos.',
+        ]);
     }
 }
