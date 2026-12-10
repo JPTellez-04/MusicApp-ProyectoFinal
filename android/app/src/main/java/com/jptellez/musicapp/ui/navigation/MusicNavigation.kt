@@ -26,6 +26,10 @@ import com.jptellez.musicapp.ui.components.BottomNavTab
 import com.jptellez.musicapp.ui.screens.auth.LoginScreen
 import com.jptellez.musicapp.ui.screens.auth.RegisterScreen
 import com.jptellez.musicapp.ui.screens.auth.SplashScreen
+import com.jptellez.musicapp.ui.screens.community.CommunityScreen
+import com.jptellez.musicapp.ui.screens.community.CommunityViewModel
+import com.jptellez.musicapp.ui.screens.community.UserFavoritesScreen
+import com.jptellez.musicapp.ui.screens.community.UserFavoritesViewModel
 import com.jptellez.musicapp.ui.screens.favorites.FavoritesScreen
 import com.jptellez.musicapp.ui.screens.songs.SongDetailScreen
 import com.jptellez.musicapp.ui.screens.songs.SongSearchScreen
@@ -169,9 +173,34 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
 
             entry<Community> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.COMMUNITY,
-                    onTabSelected = navigator::switchTab
+                val viewModel: CommunityViewModel = viewModel(
+                    factory = CommunityViewModel.provideFactory(appContainer.communityRepository)
+                )
+
+                CommunityScreen(
+                    viewModel = viewModel,
+                    onTabSelected = { tab ->
+                        navigator.switchTab(tab.toTopLevelDestination())
+                    },
+                    onUserClick = { userId ->
+                        navigator.navigate(UserFavorites(userId = userId))
+                    }
+                )
+            }
+
+            entry<UserFavorites> { key ->
+                val viewModel: UserFavoritesViewModel = viewModel(
+                    key = "user_favorites_${key.userId}",
+                    factory = UserFavoritesViewModel.provideFactory(
+                        communityRepository = appContainer.communityRepository,
+                        userId = key.userId
+                    )
+                )
+
+                UserFavoritesScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = { navigator.goBack() },
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) }
                 )
             }
 

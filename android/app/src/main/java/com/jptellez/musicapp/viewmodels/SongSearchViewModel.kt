@@ -44,10 +44,11 @@ class SongSearchViewModel(
 
     fun refreshFavorites() {
         viewModelScope.launch {
-            if (val result = favoriteRepository.getFavorites(); result is ApiResult.Success) {
-            val ids = result.data.map { it.musicbrainz_id }.toSet()
-            _uiState.update { it.copy(favoriteIds = ids) }
-        }
+            val result = favoriteRepository.getFavorites()
+            if (result is ApiResult.Success) {
+                val ids = result.data.map { it.musicbrainz_id }.toSet()
+                _uiState.update { it.copy(favoriteIds = ids) }
+            }
         }
     }
 
