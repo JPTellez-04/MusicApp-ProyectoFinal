@@ -7,5 +7,6 @@ data class RegisterUiState(
     val passwordConfirmation: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
+    val isAuthenticated: Boolean = false,
     val fieldErrors: Map<String, String> = emptyMap()
 )

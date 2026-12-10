@@ -43,7 +43,10 @@ class LoginViewModel(
                 )
             ) {
                 is ApiResult.Success -> {
-                    _uiState.value = _uiState.value.copy(isLoading = false)
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        isAuthenticated = true
+                    )
                 }
 
                 is ApiResult.Error -> {
