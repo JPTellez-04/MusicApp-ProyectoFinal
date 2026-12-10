@@ -1,6 +1,5 @@
 package com.jptellez.musicapp.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,17 +16,24 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.jptellez.musicapp.data.remote.dto.SongDto
 import com.jptellez.musicapp.di.AppContainer
+import com.jptellez.musicapp.ui.components.BottomNavTab
 import com.jptellez.musicapp.ui.screens.auth.LoginScreen
 import com.jptellez.musicapp.ui.screens.auth.RegisterScreen
 import com.jptellez.musicapp.ui.screens.auth.SplashScreen
+import com.jptellez.musicapp.ui.screens.favorites.FavoritesScreen
+import com.jptellez.musicapp.ui.screens.songs.SongDetailScreen
+import com.jptellez.musicapp.ui.screens.songs.SongSearchScreen
+import com.jptellez.musicapp.viewmodels.FavoritesViewModel
 import com.jptellez.musicapp.viewmodels.LoginViewModel
 import com.jptellez.musicapp.viewmodels.RegisterViewModel
+import com.jptellez.musicapp.viewmodels.SongDetailViewModel
+import com.jptellez.musicapp.viewmodels.SongSearchViewModel
 import com.jptellez.musicapp.viewmodels.SplashViewModel
 
 @Composable
@@ -109,16 +115,56 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
 
             entry<Search> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.SEARCH,
-                    onTabSelected = navigator::switchTab
+                val viewModel: SongSearchViewModel = viewModel(
+                    factory = SongSearchViewModel.factory(
+                        songRepository = appContainer.songRepository,
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                SongSearchScreen(
+                    viewModel = viewModel,
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) },
+                    onTabSelected = { tab -> navigator.switchTab(tab.toTopLevelDestination()) }
                 )
             }
 
             entry<Favorites> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.FAVORITES,
-                    onTabSelected = navigator::switchTab
+                val viewModel: FavoritesViewModel = viewModel(
+                    factory = FavoritesViewModel.factory(
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                FavoritesScreen(
+                    viewModel = viewModel,
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) },
+                    onTabSelected = { tab -> navigator.switchTab(tab.toTopLevelDestination()) }
+                )
+            }
+
+            entry<SongDetail> { key ->
+                val song = remember(key) {
+                    SongDto(
+                        musicbrainz_id = key.musicbrainzId,
+                        title = key.title,
+                        artist = key.artist,
+                        album = key.album,
+                        release_date = key.releaseDate,
+                        cover_url = key.coverUrl
+                    )
+                }
+                val viewModel: SongDetailViewModel = viewModel(
+                    key = key.musicbrainzId,
+                    factory = SongDetailViewModel.factory(
+                        song = song,
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                SongDetailScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = { navigator.goBack() }
                 )
             }
 
@@ -137,6 +183,22 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
         }
     )
+}
+
+private fun SongDto.toDetailKey(): SongDetail = SongDetail(
+    musicbrainzId = musicbrainz_id,
+    title = title,
+    artist = artist,
+    album = album,
+    releaseDate = release_date,
+    coverUrl = cover_url
+)
+
+private fun BottomNavTab.toTopLevelDestination(): TopLevelDestination = when (this) {
+    BottomNavTab.SEARCH -> TopLevelDestination.SEARCH
+    BottomNavTab.FAVORITES -> TopLevelDestination.FAVORITES
+    BottomNavTab.COMMUNITY -> TopLevelDestination.COMMUNITY
+    BottomNavTab.PROFILE -> TopLevelDestination.PROFILE
 }
 
 @Composable
