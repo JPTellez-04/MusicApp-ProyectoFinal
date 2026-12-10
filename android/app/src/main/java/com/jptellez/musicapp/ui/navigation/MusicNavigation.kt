@@ -1,6 +1,5 @@
 package com.jptellez.musicapp.ui.navigation
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,15 +16,19 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.jptellez.musicapp.di.AppContainer
+import com.jptellez.musicapp.ui.components.BottomNavTab
 import com.jptellez.musicapp.ui.screens.auth.LoginScreen
 import com.jptellez.musicapp.ui.screens.auth.RegisterScreen
 import com.jptellez.musicapp.ui.screens.auth.SplashScreen
+import com.jptellez.musicapp.ui.screens.community.CommunityScreen
+import com.jptellez.musicapp.ui.screens.community.CommunityViewModel
+import com.jptellez.musicapp.ui.screens.community.UserFavoritesScreen
+import com.jptellez.musicapp.ui.screens.community.UserFavoritesViewModel
 import com.jptellez.musicapp.viewmodels.LoginViewModel
 import com.jptellez.musicapp.viewmodels.RegisterViewModel
 import com.jptellez.musicapp.viewmodels.SplashViewModel
@@ -123,9 +126,32 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
 
             entry<Community> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.COMMUNITY,
-                    onTabSelected = navigator::switchTab
+                val viewModel: CommunityViewModel = viewModel(
+                    factory = CommunityViewModel.provideFactory(appContainer.communityRepository)
+                )
+
+                CommunityScreen(
+                    viewModel = viewModel,
+                    onTabSelected = { tab ->
+                        navigator.switchTab(tab.toTopLevelDestination())
+                    },
+                    onUserClick = { userId ->
+                        navigator.navigate(UserFavorites(userId = userId))
+                    }
+                )
+            }
+
+            entry<UserFavorites> { key ->
+                val viewModel: UserFavoritesViewModel = viewModel(
+                    factory = UserFavoritesViewModel.provideFactory(
+                        communityRepository = appContainer.communityRepository,
+                        userId = key.userId
+                    )
+                )
+
+                UserFavoritesScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = { navigator.goBack() }
                 )
             }
 
@@ -137,6 +163,13 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
         }
     )
+}
+
+private fun BottomNavTab.toTopLevelDestination(): TopLevelDestination = when (this) {
+    BottomNavTab.SEARCH -> TopLevelDestination.SEARCH
+    BottomNavTab.FAVORITES -> TopLevelDestination.FAVORITES
+    BottomNavTab.COMMUNITY -> TopLevelDestination.COMMUNITY
+    BottomNavTab.PROFILE -> TopLevelDestination.PROFILE
 }
 
 @Composable

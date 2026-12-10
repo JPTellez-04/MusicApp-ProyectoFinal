@@ -23,3 +23,6 @@ data object Community : NavKey
 
 @Serializable
 data object Profile : NavKey
+
+@Serializable
+data class UserFavorites(val userId: Int) : NavKey
