@@ -190,6 +190,7 @@ fun MusicNavigation(appContainer: AppContainer) {
 
             entry<UserFavorites> { key ->
                 val viewModel: UserFavoritesViewModel = viewModel(
+                    key = "user_favorites_${key.userId}",
                     factory = UserFavoritesViewModel.provideFactory(
                         communityRepository = appContainer.communityRepository,
                         userId = key.userId
@@ -198,7 +199,8 @@ fun MusicNavigation(appContainer: AppContainer) {
 
                 UserFavoritesScreen(
                     viewModel = viewModel,
-                    onNavigateBack = { navigator.goBack() }
+                    onNavigateBack = { navigator.goBack() },
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) }
                 )
             }
 

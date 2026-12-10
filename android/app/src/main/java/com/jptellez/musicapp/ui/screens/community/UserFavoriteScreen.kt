@@ -30,7 +30,7 @@ import com.jptellez.musicapp.ui.theme.MusicAppTheme
 fun UserFavoritesScreen(
     viewModel: UserFavoritesViewModel,
     onNavigateBack: () -> Unit,
-    onSongClick: (String) -> Unit = {},
+    onSongClick: (SongDto) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -48,7 +48,7 @@ fun UserFavoritesScreen(
 fun UserFavoritesContent(
     uiState: UserFavoritesUiState,
     onNavigateBack: () -> Unit,
-    onSongClick: (String) -> Unit,
+    onSongClick: (SongDto) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -128,7 +128,7 @@ fun UserFavoritesContent(
                                 isFavorite = false,
                                 showFavoriteButton = false,
                                 onFavoriteClick = {},
-                                onClick = { onSongClick(song.musicbrainz_id) }
+                                onClick = { onSongClick(song)  }
                             )
                         }
                     }

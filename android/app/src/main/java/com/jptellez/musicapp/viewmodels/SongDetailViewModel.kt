@@ -28,12 +28,13 @@ class SongDetailViewModel(
 
     private fun checkFavoriteStatus() {
         viewModelScope.launch {
-            if (val result = favoriteRepository.getFavorites(); result is ApiResult.Success) {
-            val exists = result.data.any {
-                it.musicbrainz_id == _uiState.value.song.musicbrainz_id
+            val result = favoriteRepository.getFavorites()
+            if (result is ApiResult.Success) {
+                val exists = result.data.any {
+                    it.musicbrainz_id == _uiState.value.song.musicbrainz_id
+                }
+                _uiState.update { it.copy(isFavorite = exists) }
             }
-            _uiState.update { it.copy(isFavorite = exists) }
-        }
         }
     }
 
