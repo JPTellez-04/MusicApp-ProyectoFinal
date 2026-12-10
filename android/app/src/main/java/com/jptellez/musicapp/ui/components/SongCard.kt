@@ -29,6 +29,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jptellez.musicapp.ui.theme.MusicAppTheme
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 
 @Composable
 fun SongCard(
@@ -52,7 +54,6 @@ fun SongCard(
                 .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Portada (placeholder listo para reemplazar por AsyncImage de Coil)
             Box(
                 modifier = Modifier
                     .size(56.dp)
@@ -65,6 +66,14 @@ fun SongCard(
                     contentDescription = "Portada de $title",
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
+                if (!coverUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = coverUrl,
+                        contentDescription = "Portada de $title",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))

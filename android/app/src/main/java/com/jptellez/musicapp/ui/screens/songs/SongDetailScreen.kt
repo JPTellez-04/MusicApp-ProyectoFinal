@@ -36,6 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jptellez.musicapp.ui.components.AppScaffold
 import com.jptellez.musicapp.viewmodels.SongDetailViewModel
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 
 @Composable
 fun SongDetailScreen(
@@ -72,6 +75,14 @@ fun SongDetailScreen(
                     modifier = Modifier.size(72.dp),
                     tint = MaterialTheme.colorScheme.onPrimaryContainer
                 )
+                if (!song.cover_url.isNullOrBlank()) {
+                    AsyncImage(
+                        model = song.cover_url,
+                        contentDescription = "Portada de ${song.title}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
             }
 
             Text(
