@@ -1,18 +1,8 @@
 package com.jptellez.musicapp.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -39,6 +29,8 @@ import com.jptellez.musicapp.viewmodels.RegisterViewModel
 import com.jptellez.musicapp.viewmodels.SongDetailViewModel
 import com.jptellez.musicapp.viewmodels.SongSearchViewModel
 import com.jptellez.musicapp.viewmodels.SplashViewModel
+import com.jptellez.musicapp.ui.screens.profile.ProfileScreen
+import com.jptellez.musicapp.ui.screens.profile.ProfileViewModel
 
 @Composable
 fun MusicNavigation(appContainer: AppContainer) {
@@ -205,9 +197,21 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
 
             entry<Profile> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.PROFILE,
-                    onTabSelected = navigator::switchTab
+                val viewModel: ProfileViewModel = viewModel(
+                    factory = ProfileViewModel.factory(
+                        profileRepository = appContainer.profileRepository,
+                        authRepository = appContainer.authRepository
+                    )
+                )
+
+                ProfileScreen(
+                    viewModel = viewModel,
+                    onTabSelected = { tab ->
+                        navigator.switchTab(tab.toTopLevelDestination())
+                    },
+                    onLoggedOut = {
+                        navigator.replaceAll(Login)
+                    }
                 )
             }
         }
@@ -230,40 +234,3 @@ private fun BottomNavTab.toTopLevelDestination(): TopLevelDestination = when (th
     BottomNavTab.PROFILE -> TopLevelDestination.PROFILE
 }
 
-@Composable
-private fun TopLevelPlaceholder(
-    destination: TopLevelDestination,
-    onTabSelected: (TopLevelDestination) -> Unit
-) {
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                TopLevelDestination.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == destination,
-                        onClick = { onTabSelected(tab) },
-                        icon = {
-                            androidx.compose.material3.Icon(
-                                imageVector = tab.icon,
-                                contentDescription = tab.label
-                            )
-                        },
-                        label = { Text(tab.label) }
-                    )
-                }
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(destination.label)
-                Text("Esta pantalla todavía está pendiente.")
-            }
-        }
-    }
-}
