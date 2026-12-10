@@ -20,6 +20,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.jptellez.musicapp.data.remote.dto.SongDto
 import com.jptellez.musicapp.di.AppContainer
 import com.jptellez.musicapp.ui.components.BottomNavTab
 import com.jptellez.musicapp.ui.screens.auth.LoginScreen
@@ -29,8 +30,14 @@ import com.jptellez.musicapp.ui.screens.community.CommunityScreen
 import com.jptellez.musicapp.ui.screens.community.CommunityViewModel
 import com.jptellez.musicapp.ui.screens.community.UserFavoritesScreen
 import com.jptellez.musicapp.ui.screens.community.UserFavoritesViewModel
+import com.jptellez.musicapp.ui.screens.favorites.FavoritesScreen
+import com.jptellez.musicapp.ui.screens.songs.SongDetailScreen
+import com.jptellez.musicapp.ui.screens.songs.SongSearchScreen
+import com.jptellez.musicapp.viewmodels.FavoritesViewModel
 import com.jptellez.musicapp.viewmodels.LoginViewModel
 import com.jptellez.musicapp.viewmodels.RegisterViewModel
+import com.jptellez.musicapp.viewmodels.SongDetailViewModel
+import com.jptellez.musicapp.viewmodels.SongSearchViewModel
 import com.jptellez.musicapp.viewmodels.SplashViewModel
 
 @Composable
@@ -112,16 +119,56 @@ fun MusicNavigation(appContainer: AppContainer) {
             }
 
             entry<Search> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.SEARCH,
-                    onTabSelected = navigator::switchTab
+                val viewModel: SongSearchViewModel = viewModel(
+                    factory = SongSearchViewModel.factory(
+                        songRepository = appContainer.songRepository,
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                SongSearchScreen(
+                    viewModel = viewModel,
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) },
+                    onTabSelected = { tab -> navigator.switchTab(tab.toTopLevelDestination()) }
                 )
             }
 
             entry<Favorites> {
-                TopLevelPlaceholder(
-                    destination = TopLevelDestination.FAVORITES,
-                    onTabSelected = navigator::switchTab
+                val viewModel: FavoritesViewModel = viewModel(
+                    factory = FavoritesViewModel.factory(
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                FavoritesScreen(
+                    viewModel = viewModel,
+                    onSongClick = { song -> navigator.navigate(song.toDetailKey()) },
+                    onTabSelected = { tab -> navigator.switchTab(tab.toTopLevelDestination()) }
+                )
+            }
+
+            entry<SongDetail> { key ->
+                val song = remember(key) {
+                    SongDto(
+                        musicbrainz_id = key.musicbrainzId,
+                        title = key.title,
+                        artist = key.artist,
+                        album = key.album,
+                        release_date = key.releaseDate,
+                        cover_url = key.coverUrl
+                    )
+                }
+                val viewModel: SongDetailViewModel = viewModel(
+                    key = key.musicbrainzId,
+                    factory = SongDetailViewModel.factory(
+                        song = song,
+                        favoriteRepository = appContainer.favoriteRepository
+                    )
+                )
+
+                SongDetailScreen(
+                    viewModel = viewModel,
+                    onNavigateBack = { navigator.goBack() }
                 )
             }
 
@@ -164,6 +211,15 @@ fun MusicNavigation(appContainer: AppContainer) {
         }
     )
 }
+
+private fun SongDto.toDetailKey(): SongDetail = SongDetail(
+    musicbrainzId = musicbrainz_id,
+    title = title,
+    artist = artist,
+    album = album,
+    releaseDate = release_date,
+    coverUrl = cover_url
+)
 
 private fun BottomNavTab.toTopLevelDestination(): TopLevelDestination = when (this) {
     BottomNavTab.SEARCH -> TopLevelDestination.SEARCH
